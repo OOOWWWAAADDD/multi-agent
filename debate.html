@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI議論</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="shell debate-layout">
+    <section class="panel debate-main">
+      <div class="panel-header">
+        <div>
+          <p class="eyebrow">Debate Room</p>
+          <h1>AI議論ページ</h1>
+        </div>
+        <div class="header-actions">
+          <a class="ghost-link" href="./agent.html">AI設定ページを追加で開く</a>
+        </div>
+      </div>
+
+      <form id="debate-form" class="form-grid compact">
+        <label class="span-2">
+          議題
+          <input id="topic" name="topic" type="text" placeholder="例: 大学教育でAIレポート補助を全面解禁すべきか" required>
+        </label>
+
+        <label class="span-2">
+          進行指示
+          <textarea id="goalPrompt" name="goalPrompt" rows="4" placeholder="例: 各AIは自分の立場から議題を論じ、最後に暫定結論を出す"></textarea>
+        </label>
+
+        <label>
+          総ターン数
+          <input id="turnCount" name="turnCount" type="number" min="2" max="50" step="1" value="8">
+        </label>
+
+        <label>
+          1発言の最大文字数目安
+          <input id="responseChars" name="responseChars" type="number" min="80" max="1200" step="20" value="280">
+        </label>
+
+        <label>
+          発言間隔(ms)
+          <input id="turnDelay" name="turnDelay" type="number" min="0" max="20000" step="100" value="700">
+        </label>
+
+        <div class="actions span-2">
+          <button type="submit" class="primary">議論開始</button>
+          <button type="button" id="resume-debate" class="ghost">議論再開</button>
+          <button type="button" id="stop-debate" class="ghost">停止</button>
+          <button type="button" id="clear-log" class="ghost">ログ消去</button>
+          <button type="button" id="save-log" class="ghost">ログ保存</button>
+          <button type="button" id="view-logs" class="ghost">保存ログを見る</button>
+        </div>
+      </form>
+
+      <div class="status-banner" id="debate-status">待機中</div>
+      <div id="cooldown-panel" class="cooldown-panel hidden" aria-live="polite"></div>
+      <div id="transcript" class="transcript" aria-live="polite"></div>
+      <section id="log-viewer" class="log-viewer hidden" aria-live="polite">
+        <div class="section-header">
+          <h2>保存ログ</h2>
+          <button type="button" id="close-log-viewer" class="ghost">閉じる</button>
+        </div>
+        <div id="saved-log-list" class="saved-log-list"></div>
+        <div id="saved-log-detail" class="saved-log-detail"></div>
+      </section>
+    </section>
+
+    <aside class="panel sidebar">
+      <h2>参加中のAI</h2>
+      <p class="muted">
+        `agent.html` で保存されたAIが自動で表示されます。議論開始後は開始時の参加順を維持します。
+      </p>
+      <p id="security-status" class="muted">サーバー状態を確認中です。</p>
+      <div id="participant-list" class="participant-list"></div>
+    </aside>
+  </main>
+
+  <script src="./shared.js"></script>
+  <script src="./debate.js"></script>
+</body>
+</html>

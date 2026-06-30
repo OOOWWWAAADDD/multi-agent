@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Debate Launcher</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="shell">
+    <section class="panel hero">
+      <div>
+        <p class="eyebrow">Launcher</p>
+        <h1>AI議論ツール</h1>
+        <p class="muted">
+          まず AI設定ページ を参加人数分だけ開いて各AIを登録し、その後で議論ページを開いて討論を開始します。
+        </p>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="actions">
+        <a class="ghost-link" href="./agent.html">AI設定ページを開く</a>
+        <a class="ghost-link" href="./debate.html">議論ページを開く</a>
+      </div>
+      <p class="muted" style="margin-top: 16px;">
+        `node server.js` または `npm start` で起動してから開いてください。
+        既定の待受先は `0.0.0.0:8080` です。
+        APIキーはブラウザには保存せず、サーバー側で暗号化して保持します。
+      </p>
+    </section>
+  </main>
+</body>
+</html>

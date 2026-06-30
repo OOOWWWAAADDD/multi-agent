@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI設定</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="shell">
+    <section class="panel hero">
+      <div>
+        <p class="eyebrow">AI Configuration</p>
+        <h1>議論参加AIの設定</h1>
+        <p class="muted">
+          このページを参加AIの数だけ開き、それぞれ別の名前・立場・プロンプトを設定します。
+          保存すると議論ページに自動反映されます。
+        </p>
+      </div>
+      <div class="tab-badge">
+        <span>タブID</span>
+        <strong id="tab-id">-</strong>
+      </div>
+    </section>
+
+    <section class="panel">
+      <form id="agent-form" class="form-grid">
+        <label>
+          表示名
+          <input id="name" name="name" type="text" placeholder="空欄なら自動で AI-xxxx を設定">
+        </label>
+
+        <label>
+          立場・役割
+          <input id="stance" name="stance" type="text" placeholder="空欄でも可">
+        </label>
+
+        <label>
+          モデル名
+          <input id="model" name="model" type="text" placeholder="空欄なら既定値を使用">
+        </label>
+
+        <label>
+          API URL
+          <input id="endpoint" name="endpoint" type="url" placeholder="空欄なら OpenAI 互換の既定URLを使用">
+        </label>
+
+        <label>
+          APIキー
+          <input id="apiKey" name="apiKey" type="password" placeholder="新しいキーを入力。保存済みを維持するなら空欄で可">
+        </label>
+
+        <label>
+          温度
+          <input id="temperature" name="temperature" type="number" min="0" max="2" step="0.1" value="0.8">
+        </label>
+
+        <label>
+          最大トークン
+          <input id="maxTokens" name="maxTokens" type="number" min="64" max="4096" step="1" value="300">
+        </label>
+
+        <label>
+          1分あたり応答上限
+          <input id="rpm" name="rpm" type="number" min="1" max="60" step="1" value="2">
+        </label>
+
+        <label class="span-2">
+          議論スタイル
+          <textarea id="stylePrompt" name="stylePrompt" rows="4" placeholder="例: 短く明確に主張し、相手の前提を1点だけ批判する"></textarea>
+        </label>
+
+        <label class="span-2">
+          システムプロンプト
+          <textarea id="systemPrompt" name="systemPrompt" rows="7" placeholder="このAIの基本人格・制約・話法を記述"></textarea>
+        </label>
+
+        <div class="actions span-2">
+          <button type="submit" class="primary">このAIを参加状態にする</button>
+          <button type="button" id="remove-agent" class="ghost">このAIを退出させる</button>
+          <a class="ghost-link" href="./debate.html">議論ページを開く</a>
+        </div>
+      </form>
+      <p id="api-key-status" class="muted inline-note">APIキーは未登録です</p>
+    </section>
+
+    <section class="panel">
+      <div class="status-row">
+        <div>
+          <h2>状態</h2>
+          <p id="save-status" class="muted">未保存</p>
+        </div>
+        <div>
+          <h2>参加中AI数</h2>
+          <p id="active-count" class="metric">0</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>セキュリティ</h2>
+      <p id="security-status" class="muted">
+        サーバー状態を確認中です。
+      </p>
+    </section>
+  </main>
+
+  <script src="./shared.js"></script>
+  <script src="./agent.js"></script>
+</body>
+</html>
