@@ -7,7 +7,7 @@
 - Pairing: both conditions in a pair share the same two opening turns. The included export reports `openingMatched: true` for all 10 pairs.
 - Cases and participant profiles: [`experiment-cases.js`](experiment-cases.js).
 - Protocol and scoring rules: [`docs/redesigned-study-protocol.md`](docs/redesigned-study-protocol.md).
-- Completed run data and descriptive summary: [`exports/latest-20-logs.json`](exports/latest-20-logs.json), [`exports/latest-20-summary.csv`](exports/latest-20-summary.csv), and [`exports/latest-20-handoff-ja.md`](exports/latest-20-handoff-ja.md).
+- Three thesis result sets (canonical, additional, and latest), each with 10 pairs and 20 conversations: see [`exports/README.md`](exports/README.md) and the linked JSON, CSV, and handoff documents.
 
 ## Run the application
 
@@ -16,7 +16,7 @@
 3. Configure the participant, mediator, and evaluator API connections in the app. Keep the same role settings across both conditions.
 4. Follow the paired study procedure in the protocol document. The app stores local settings and newly generated logs in `.data/`, which is intentionally excluded from Git.
 
-Each exported record contains the run's condition, pair and case identifiers, opening fingerprint, model and generation settings, transcript, post-run responses, and automated evaluation. Use the saved run data to verify what was actually executed; the descriptive CSV is a convenience summary.
+Each exported record contains the run's condition, pair and case identifiers, opening fingerprint where available, model and generation settings, transcript, post-run responses, and automated evaluation. Use the saved run data to verify what was actually executed; each descriptive CSV is a convenience summary. The three datasets are separate batches, not a single 60-conversation sample; the exports index documents retries and selection history.
 
 ## Limits on exact replay
 

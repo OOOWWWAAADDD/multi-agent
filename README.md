@@ -1,6 +1,6 @@
 # AI仲裁エージェント比較実験
 
-固定した対立ケースを二つの仲裁条件で実行する、卒業研究用の実験アプリです。最新版の実験は `emotion-satisfaction-paired-v2` で、完了済みの10ペア・20会話のログと集計をこのリポジトリに含めています。
+固定した対立ケースを二つの仲裁条件で実行する、卒業研究用の実験アプリです。ソースコードと実験資料を残し、卒論で使用した3つの結果セット（各10ペア・20会話）を [`exports/`](exports/README.md) に分けて収録しています。
 
 ## 実験概要
 
@@ -9,7 +9,7 @@
 - 参加者・介入判定・評価には `gpt-6-luna`、仲裁発言には `gpt-6-sol` を使用した記録です。各実行のモデル名、生成設定、プロンプト記録はログ内で確認できます。
 - 主評価の定義、採点、欠測の扱いは[実験手順](docs/redesigned-study-protocol.md)に記載しています。
 
-完了済みの実験記録は[ログJSON](exports/latest-20-logs.json)、[集計CSV](exports/latest-20-summary.csv)、[結果と選定経緯](exports/latest-20-handoff-ja.md)を参照してください。JSONには全会話、ペア情報、冒頭指紋、終了後回答、自動評価が含まれます。
+3つの実験結果と各バッチの採用経緯は[結果セット一覧](exports/README.md)を参照してください。最新版のJSONには全会話、ペア情報、冒頭指紋、終了後回答、自動評価が含まれます。
 
 ## 起動方法
 
@@ -27,8 +27,10 @@ npm start
 - `debate.js`, `server.js`: 実験実行、条件割当、会話・評価処理
 - `docs/redesigned-study-protocol.md`: 実験計画と採点手順
 - `docs/evaluation-method.md`: 自動評価指標の仕様
-- `exports/`: 最新の完了済み実験データと集計
+- `prompts/`: 仲裁条件の参考プロンプト資料。実行時の全文はログとコードで確認
+- `exports/`: 卒論で使用した3つの結果セット
 - [`REPRODUCIBILITY.md`](REPRODUCIBILITY.md): 実行とデータ照合の案内
+- [`docs/appendix-source-reference-ja.md`](docs/appendix-source-reference-ja.md): 提出版タグの付録引用例
 
 ## 解釈上の注意
 
