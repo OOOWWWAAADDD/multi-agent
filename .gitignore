@@ -4,3 +4,5 @@ node_modules/
 /experiment-redesign/
 /debate-logs*.json
 /debate-feedback-pilot-*
+
+/.codex
