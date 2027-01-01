@@ -7,102 +7,210 @@
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-  <main class="shell">
-    <section class="panel hero">
+  <main class="shell agent-shell">
+    <section class="panel hero agent-hero">
       <div>
         <p class="eyebrow">AI Configuration</p>
-        <h1>議論参加AIの設定</h1>
-        <p class="muted">
-          このページを参加AIの数だけ開き、それぞれ別の名前・立場・プロンプトを設定します。
-          保存すると議論ページに自動反映されます。
-        </p>
+        <h1>AI設定・役割管理</h1>
+        <p class="muted">表示名は役割に合わせて自動設定されます。左で設定を選び、右で内容を編集できます。</p>
       </div>
-      <div class="tab-badge">
-        <span>タブID</span>
-        <strong id="tab-id">-</strong>
+      <div class="agent-hero-actions">
+        <div class="tab-badge"><span>設定ID</span><strong id="tab-id">-</strong></div>
+        <a class="ghost-link" href="./debate.html">議論ページ</a>
       </div>
     </section>
 
-    <section class="panel">
-      <form id="agent-form" class="form-grid">
-        <label>
-          表示名
-          <input id="name" name="name" type="text" placeholder="空欄なら自動で AI-xxxx を設定">
-        </label>
-
-        <label>
-          立場・役割
-          <input id="stance" name="stance" type="text" placeholder="空欄でも可">
-        </label>
-
-        <label>
-          モデル名
-          <input id="model" name="model" type="text" placeholder="空欄なら既定値を使用">
-        </label>
-
-        <label>
-          API URL
-          <input id="endpoint" name="endpoint" type="url" placeholder="空欄なら OpenAI 互換の既定URLを使用">
-        </label>
-
-        <label>
-          APIキー
-          <input id="apiKey" name="apiKey" type="password" placeholder="新しいキーを入力。保存済みを維持するなら空欄で可">
-        </label>
-
-        <label>
-          温度
-          <input id="temperature" name="temperature" type="number" min="0" max="2" step="0.1" value="0.8">
-        </label>
-
-        <label>
-          最大トークン
-          <input id="maxTokens" name="maxTokens" type="number" min="64" max="4096" step="1" value="300">
-        </label>
-
-        <label>
-          1分あたり応答上限
-          <input id="rpm" name="rpm" type="number" min="1" max="60" step="1" value="2">
-        </label>
-
-        <label class="span-2">
-          議論スタイル
-          <textarea id="stylePrompt" name="stylePrompt" rows="4" placeholder="例: 短く明確に主張し、相手の前提を1点だけ批判する"></textarea>
-        </label>
-
-        <label class="span-2">
-          システムプロンプト
-          <textarea id="systemPrompt" name="systemPrompt" rows="7" placeholder="このAIの基本人格・制約・話法を記述"></textarea>
-        </label>
-
-        <div class="actions span-2">
-          <button type="submit" class="primary">このAIを参加状態にする</button>
-          <button type="button" id="remove-agent" class="ghost">このAIを退出させる</button>
-          <a class="ghost-link" href="./debate.html">議論ページを開く</a>
+    <div class="agent-workbench">
+      <aside class="panel agent-config-directory" aria-label="登録済みAI設定">
+        <div class="section-header">
+          <div>
+            <h2>AI設定一覧</h2>
+            <p class="muted">接続中のAIのみ表示</p>
+          </div>
+          <details class="new-agent-menu">
+            <summary class="primary-link">別タブで新規作成</summary>
+            <nav class="new-agent-options" aria-label="新規AI設定の役割">
+              <a href="./agent.html?new=1&amp;role=participant_a" target="_blank" rel="noopener">参加者A</a>
+              <a href="./agent.html?new=1&amp;role=participant_b" target="_blank" rel="noopener">参加者B</a>
+              <a href="./agent.html?new=1&amp;role=mediator" target="_blank" rel="noopener">仲裁者</a>
+              <a href="./agent.html?new=1&amp;role=evaluator" target="_blank" rel="noopener">評価AI</a>
+              <a href="./agent.html?new=1&amp;role=unassigned" target="_blank" rel="noopener">通常議論用</a>
+            </nav>
+          </details>
         </div>
-      </form>
-      <p id="api-key-status" class="muted inline-note">APIキーは未登録です</p>
-    </section>
-
-    <section class="panel">
-      <div class="status-row">
-        <div>
-          <h2>状態</h2>
-          <p id="save-status" class="muted">未保存</p>
+        <div id="agent-config-list" class="agent-config-list" aria-live="polite">
+          <p class="muted">AI設定を読み込み中です。</p>
         </div>
-        <div>
-          <h2>参加中AI数</h2>
-          <p id="active-count" class="metric">0</p>
+        <div class="directory-status">
+          <div><span class="muted">接続中のAI</span><strong id="active-count">0</strong></div>
+          <p id="security-status" class="muted">サーバー状態を確認中です。</p>
         </div>
-      </div>
-    </section>
+      </aside>
 
-    <section class="panel">
-      <h2>セキュリティ</h2>
-      <p id="security-status" class="muted">
-        サーバー状態を確認中です。
-      </p>
-    </section>
+      <section id="agent-editor-panel" class="panel agent-editor-panel" data-role="unassigned" aria-label="AI設定の編集">
+        <div class="section-header editor-heading">
+          <div>
+            <p class="eyebrow">Configuration editor</p>
+            <h2>設定内容</h2>
+          </div>
+          <div class="editor-header-meta">
+            <span id="active-role-indicator" class="role-current-pill role-unassigned" aria-live="polite">未分類・通常議論用</span>
+            <p id="save-status" class="muted" role="status" aria-live="polite">未保存</p>
+          </div>
+        </div>
+
+        <form id="agent-form" class="form-grid agent-form">
+          <label>
+            表示名（役割に連動）
+            <input id="name" name="name" type="text" readonly aria-readonly="true">
+            <span class="muted">役割を選ぶと自動で切り替わります。手入力は不要です。</span>
+          </label>
+          <label>
+            実験での役割
+            <select id="experimentRole" name="experimentRole">
+              <option value="unassigned">未分類（通常議論用）</option>
+              <option value="participant_a">参加者A</option>
+              <option value="participant_b">参加者B</option>
+              <option value="mediator">仲裁者</option>
+              <option value="evaluator">評価AI（会話後に分析）</option>
+            </select>
+          </label>
+
+          <label>
+            API URL
+            <input id="endpoint" name="endpoint" type="url" placeholder="空欄なら既定のOpenAI互換URLを使用">
+          </label>
+          <label>
+            APIキー
+            <input id="apiKey" name="apiKey" type="password" placeholder="新しいキーを入力。保存済みを維持するなら空欄">
+            <span id="api-key-status" class="muted">APIキーは未登録です</span>
+          </label>
+
+          <details class="span-2 generation-settings">
+            <summary>詳細な実行設定（モデル・温度・最大トークン）</summary>
+            <div class="form-grid generation-settings-grid">
+              <label>
+                温度
+                <input id="temperature" name="temperature" type="number" min="0" max="2" step="0.1" value="0.8">
+              </label>
+              <label>
+                最大トークン
+                <input id="maxTokens" name="maxTokens" type="number" min="64" max="4096" step="1" value="300">
+              </label>
+              <label>
+                基本モデル（固定）
+                <input id="model" name="model" type="text" value="gpt-6-luna" readonly aria-readonly="true">
+              </label>
+            </div>
+          </details>
+
+          <p id="role-usage-note" class="muted span-2 role-usage-note" aria-live="polite"></p>
+
+          <section id="experiment-prompt-section" class="span-2 experiment-prompt-section hidden">
+            <label for="experimentPrompt"><strong>仲裁実験用プロンプト</strong></label>
+            <p class="muted">仲裁条件として比較する指示です。共通ルールやケース情報はアプリ側が加えます。指示と役割情報を合わせて8,000文字以内です。</p>
+            <textarea id="experimentPrompt" name="experimentPrompt" rows="5" maxlength="8000" placeholder="例: 双方の希望を分けて確認し、金銭面の解決だけで関係面の納得を推測しない"></textarea>
+            <input id="experimentPromptId" name="experimentPromptId" type="hidden">
+            <input id="experimentPromptName" name="experimentPromptName" type="hidden">
+            <input id="experimentPromptVersion" name="experimentPromptVersion" type="hidden">
+            <section class="mediator-prompt-library" aria-labelledby="mediator-prompt-library-heading">
+              <div class="mediator-prompt-library-header">
+                <div>
+                  <span class="mediator-prompt-library-eyebrow">PROMPT LIBRARY</span>
+                  <h3 id="mediator-prompt-library-heading">仲裁プロンプト保存庫</h3>
+                  <p class="muted">保存版を確認して適用し、改善した内容は新しい版として残せます。</p>
+                </div>
+                <span id="mediator-prompt-library-count" class="mediator-prompt-library-count">読込中</span>
+              </div>
+              <div class="mediator-prompt-library-grid">
+                <section class="mediator-prompt-browser" aria-label="保存済みプロンプトを選択">
+                  <label for="mediator-prompt-revision">保存済みの版
+                    <select id="mediator-prompt-revision">
+                      <option value="">保存版を読み込み中</option>
+                    </select>
+                  </label>
+                  <div id="mediator-prompt-revision-info" class="mediator-prompt-revision-info" aria-live="polite">
+                    <strong>版を選択してください</strong>
+                    <span>本文・作成日・文字数をここで確認できます。</span>
+                  </div>
+                  <div class="mediator-prompt-preview-wrap">
+                    <div class="mediator-prompt-preview-heading">
+                      <strong>選択版の保存本文</strong>
+                      <span>閲覧用</span>
+                    </div>
+                    <pre id="mediator-prompt-preview" class="mediator-prompt-preview">保存版を選ぶと本文が表示されます。</pre>
+                  </div>
+                  <button type="button" id="apply-mediator-prompt" class="primary mediator-prompt-apply">この版を本文に適用</button>
+                </section>
+                <section class="mediator-prompt-save-panel" aria-label="プロンプトの保存">
+                  <div>
+                    <h4>改善版を保存</h4>
+                    <p class="muted">上の編集欄の内容を、選択版と同じ識別名の次の版として追加します。</p>
+                  </div>
+                  <button type="button" id="save-mediator-prompt-revision" class="secondary">編集内容を次の版として保存</button>
+                  <div class="mediator-prompt-divider"><span>または</span></div>
+                  <div>
+                    <h4>新しいプロンプトを登録</h4>
+                    <p class="muted">別の比較条件として管理したい場合は、新しい識別名を付けます。</p>
+                  </div>
+                  <label for="mediator-prompt-name-input">新しい識別名
+                    <input id="mediator-prompt-name-input" type="text" maxlength="120" placeholder="例: Prompt 1">
+                  </label>
+                  <button type="button" id="save-new-mediator-prompt" class="ghost">編集内容を新規登録</button>
+                </section>
+              </div>
+              <p id="mediator-prompt-library-status" class="mediator-prompt-library-status" role="status" aria-live="polite">保存済みプロンプトを読み込んでいます。</p>
+              <p class="mediator-prompt-library-footnote">適用した版を実験で使うには、最後にこのAI設定画面上部の「保存」を押してください。</p>
+            </section>
+          </section>
+
+          <section id="participant-roleplay-section" class="span-2 participant-roleplay-section hidden">
+            <label for="experimentRoleplayPrompt"><strong>実験用の話し方・反応の特徴</strong></label>
+            <p class="muted">固定ケースの立場・背景・希望を保ったまま、口調や反応の仕方を指定します。実験指示全体で8,000文字以内です。仲裁者プロンプト比較では同じ設定を使ってください。設定は実験ログにも保存されます。</p>
+            <textarea id="experimentRoleplayPrompt" name="experimentRoleplayPrompt" rows="4" maxlength="4000" placeholder="例: 口数は少なく、普段は一、二文で答える。曖昧な返答には短く聞き返すが、懸念を具体的に受け止められたら少し詳しく話す。ケースにない事実や感情は作らない。"></textarea>
+            <div class="roleplay-style-examples" aria-label="話し方の例を入力">
+              <span class="muted">例を挿入:</span>
+              <button type="button" class="ghost" data-roleplay-template="short-tempered">短気</button>
+              <button type="button" class="ghost" data-roleplay-template="assertive">高圧的・強い主張</button>
+              <button type="button" class="ghost" data-roleplay-template="quiet">口数少なめ</button>
+              <button type="button" class="ghost" data-roleplay-template="child">子ども（プロフィールが子どもの場合）</button>
+            </div>
+          </section>
+
+          <details id="normal-debate-settings" class="span-2 normal-debate-settings">
+            <summary>通常議論用の立場・プロンプト（折りたたみ）</summary>
+            <div class="normal-prompt-grid">
+              <label>
+                立場・役割
+                <input id="stance" name="stance" type="text" placeholder="通常議論での立場。固定ケース実験ではケース側のプロフィールを使用">
+              </label>
+              <label>
+                議論スタイル
+                <textarea id="stylePrompt" name="stylePrompt" rows="3" placeholder="通常議論での話し方や議論の進め方"></textarea>
+              </label>
+              <label>
+                システムプロンプト
+                <textarea id="systemPrompt" name="systemPrompt" rows="4" placeholder="通常議論での基本人格・制約・話法"></textarea>
+              </label>
+            </div>
+          </details>
+
+          <details id="evaluator-prompt-viewer" class="span-2 evaluator-prompt-viewer hidden">
+            <summary>評価AIがケース評価・仲裁判断評価に使う固定プロンプトを確認</summary>
+            <pre id="evaluator-prompt-text">評価プロンプトを読み込み中です。</pre>
+          </details>
+
+          <p id="connection-test-status" class="muted span-2 connection-test-status" role="status" aria-live="polite"></p>
+          <div class="actions span-2 agent-actions">
+            <button type="submit" class="primary">保存</button>
+            <button type="button" id="test-connection" class="ghost" disabled>API接続を確認</button>
+            <button type="button" id="remove-agent" class="ghost">設定とAPIキーを削除</button>
+            <a class="ghost-link" href="./debate.html">議論ページを開く</a>
+          </div>
+          <p class="muted span-2 api-test-note">接続確認は短いAPIリクエストを1回送信します。実際のAPI利用料が少量発生します。</p>
+        </form>
+      </section>
+    </div>
   </main>
 
   <script src="./shared.js"></script>

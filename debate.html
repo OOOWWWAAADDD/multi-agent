@@ -3,82 +3,274 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AI議論</title>
+  <title>AI仲裁者プロンプト実験</title>
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-  <main class="shell debate-layout">
-    <section class="panel debate-main">
-      <div class="panel-header">
-        <div>
-          <p class="eyebrow">Debate Room</p>
-          <h1>AI議論ページ</h1>
-        </div>
-        <div class="header-actions">
-          <a class="ghost-link" href="./agent.html">AI設定ページを追加で開く</a>
-        </div>
+  <main class="shell">
+    <header class="panel-header experiment-page-header">
+      <div>
+        <p class="eyebrow">Mediator Prompt Experiment</p>
+        <h1>AI仲裁者プロンプト実験</h1>
       </div>
+      <span id="experiment-connected-count" class="pill" role="status" aria-live="polite">接続中のAI: 読込中</span>
+      <a class="ghost-link" href="./agent.html">AI設定ページを開く</a>
+    </header>
 
-      <form id="debate-form" class="form-grid compact">
-        <label class="span-2">
-          議題
-          <input id="topic" name="topic" type="text" placeholder="例: 大学教育でAIレポート補助を全面解禁すべきか" required>
-        </label>
-
-        <label class="span-2">
-          進行指示
-          <textarea id="goalPrompt" name="goalPrompt" rows="4" placeholder="例: 各AIは自分の立場から議題を論じ、最後に暫定結論を出す"></textarea>
-        </label>
-
-        <label>
-          総ターン数
-          <input id="turnCount" name="turnCount" type="number" min="2" max="50" step="1" value="8">
-        </label>
-
-        <label>
-          1発言の最大文字数目安
-          <input id="responseChars" name="responseChars" type="number" min="80" max="1200" step="20" value="280">
-        </label>
-
-        <label>
-          発言間隔(ms)
-          <input id="turnDelay" name="turnDelay" type="number" min="0" max="20000" step="100" value="700">
-        </label>
-
-        <div class="actions span-2">
-          <button type="submit" class="primary">議論開始</button>
-          <button type="button" id="resume-debate" class="ghost">議論再開</button>
-          <button type="button" id="stop-debate" class="ghost">停止</button>
-          <button type="button" id="clear-log" class="ghost">ログ消去</button>
-          <button type="button" id="save-log" class="ghost">ログ保存</button>
-          <button type="button" id="view-logs" class="ghost">保存ログを見る</button>
-        </div>
-      </form>
-
-      <div class="status-banner" id="debate-status">待機中</div>
-      <div id="cooldown-panel" class="cooldown-panel hidden" aria-live="polite"></div>
-      <div id="transcript" class="transcript" aria-live="polite"></div>
-      <section id="log-viewer" class="log-viewer hidden" aria-live="polite">
+    <div class="experiment-workbench">
+      <section class="panel experiment-panel" aria-labelledby="experiment-title" aria-describedby="experiment-description">
         <div class="section-header">
-          <h2>保存ログ</h2>
-          <button type="button" id="close-log-viewer" class="ghost">閉じる</button>
+          <div>
+            <p class="eyebrow">Prompt Experiment</p>
+            <h2 id="experiment-title">実験設定</h2>
+          </div>
         </div>
-        <div id="saved-log-list" class="saved-log-list"></div>
-        <div id="saved-log-detail" class="saved-log-detail"></div>
+        <p id="experiment-description" class="muted experiment-lead">
+          参加者AI二名と仲裁AIが、順番を固定せず発言または見送りを判断します。
+        </p>
+        <details class="experiment-guide">
+          <summary>進行ルール・API使用量・条件比較</summary>
+          <p class="muted">
+            開始時は参加者A・Bに発言機会を与えますが、一人目の発言後に仲裁判定が入り、必要と判断された場合は二人目の開始発言より先に仲裁者が介入することがあります。その後も参加者の発言ごとに仲裁判定を行い、見送りの場合は参加者の非公開状態生成とメタ評価を経て次話者を選びます。仲裁判定APIの回数、連続発言時の重複確認・再生成、終結時の受容確認、終了後評価の再試行により、実際のAPI呼び出し数は変わります。進捗欄には実際の呼び出し数と取得できたトークン数を表示します。表示される上限は通常回数ではなく、サイクル上限に基づく安全側の目安です。参加者A・Bが同じ具体的な解決を受け入れ、自分の重要な希望も満たされたと各自明示した場合に早期終了します。仲裁者だけの判断や沈黙では終結しません。条件比較ではケース・参加者・モデル・生成設定を揃え、仲裁プロンプトだけを変えてください。
+          </p>
+          <p class="muted">
+            全ケース連続実行は14ケースを順番に実行し、各ケースのログと評価が全件そろってから、条件ごとに連続実験全体の所見を作成します。進捗欄の上限式では、10サイクル・14ケース・1条件の場合、ケース実行分が最大3,402回、総合所見の再試行を含め最大3,405回です。実際の回数は早期終了、介入、重複確認、受容確認などで変わります。評価が完了しないケースは実験完了扱いにせず、ログ画面から再評価できます。複数条件では条件ごとに総合所見の呼び出し上限が最大3回ずつ追加されます。
+          </p>
+        </details>
+        <details class="experiment-guide evaluation-method-guide">
+          <summary>評価方式・スコアの算出方法</summary>
+          <p class="muted">
+            会話終了後、参加者の回答を保存してから、会話参加AIとは別の評価AIが固定評価指示で分析します。評価AIはGPT-6 Luna（温度0、出力上限8,000トークン）を使い、JSON出力モードで応答します。実験条件名と仲裁者プロンプトは見ません。評価AIが会話中の根拠を抽出し、算出できる指標の変換と平均はサーバー側で行います。
+          </p>
+          <ul>
+            <li><strong>感情・関係上の懸念への直接応答率:</strong> 会話で表明された異なる懸念に、別の参加者または仲裁者が具体的に応じた割合です。介入が0回でも評価でき、MRQ-ER（仲裁介入時の感情応答品質）とは別に表示します。同じ懸念の繰り返しは一件にまとめ、一つの発言に異なる懸念があれば分けます。「大きな声が怖かったんだね」のような具体的な感情の言い直しは直接応答に含めます。判定不明は未確認、懸念自体がない場合は該当なしです。この率は懸念が解消したことを示しません。</li>
+            <li><strong>EDR（感情表現の変化・補助指標）:</strong> 評価AIが参加者の発言にある否定的感情表現を0〜4で採点します。最初の仲裁介入前後で参加者ごとに同数の発言を比べ、介入前強度から介入後強度を引きます。介入前強度が0の参加者は鎮静の機会なしとして点差平均から外し、比較可能な参加者がいない場合はケース値を未測定にします。</li>
+            <li><strong>PSI（参加者満足度）:</strong> 会話終了後の全体満足度を中立に尋ね、0＝非常に不満、5＝中程度、10＝非常に満足の目安を示します。回答平均を0〜100点に換算します。進め方への満足度は別質問で聞き、比較画面でPSIと並べて表示します。理解された実感と話しやすさも別に記録します。いずれもAI当事者の自己回答なので、人の心理や実際の安心感を示す値ではありません。</li>
+            <li><strong>ICS（論点別の相互合意）:</strong> ケースごとに固定した各項目で、双方の最終立場を合意1・条件付き0.5・不同意0として評価し、低い方をその項目の相互合意度にします。両者の根拠を確認できた項目だけを平均し、観測数/全項目数を表示します。片方でも根拠がない項目は平均から除き、不同意とは扱いません。会話前の本人回答による基準値は未収集のため、ICSの変化量は算出しません。</li>
+            <li><strong>MRQ（仲裁応答の質・v12）:</strong> 仲裁応答ごとに立場理解、感情的懸念への応答、公平さ・非強制、事実への忠実さと次の一歩を評価します。感情的懸念は新規・未対応・未解決か、本人が受け止めたか、解決済みかを区別します。対応不要になった懸念を毎回取り上げないことは減点しません。対象外判定には元の懸念と、後から本人が同じ懸念を受け止めたことを示す別の発言根拠を求めます。実務案への同意だけでは対象外にしません。理由との矛盾や根拠不足は対象介入だけを一度再評価し、残れば未測定にします。</li>
+            <li><strong>相互終結シグナル:</strong> 双方の `[RESOLVED]` 記録の有無を表示します。シグナルがないことは対話の失敗や合意項目の未達を意味しません。項目ごとの達成状況はICSで確認します。</li>
+            <li><strong>MES（仲裁介入後の進展）:</strong> 介入ごとに、A:介入の必要性・タイミング、B:介入後の進展、C:進展の実質性、D:介入との関連を各0〜4で評価します。Aは別に記録し、採点対象の選別や点数計算には使いません。後続発言がある介入のB・C・Dを重み35%・30%・20%で正規化して採点します。後続発言がなければ未測定です。</li>
+            <li><strong>仲裁判断評価（v7）:</strong> ケース評価とは別の呼び出しで、各判断時点より前に実際に見えていた会話だけから、介入が必要・見送りが適切・どちらも妥当・判断困難を分類します。必要介入の実施率、不要な割込み率、判断一致率を表示します。どちらも妥当・判断困難・未評価は各率の分母から除きます。長い履歴は冒頭の参加者発言と直近の発言に絞ります。この分類は評価AIの推定であり正解ラベルではありません。必要介入の見落としや不要な割込みなどは任意監査の候補にしますが、監査記録をスコアや正解ラベルには使いません。</li>
+          </ul>
+          <p class="muted">
+            主な指標はMRQ・PSI・ICS・MESです。EDRは介入前後の発言変化を示す補助指標として折りたたみ欄に置きます。進め方への満足度はPSIと並べて確認します。MRQ内の感情への応答（MRQ-ER）、MRQ-FN（公平さ・非強制）、必要介入の実施率、不要な割込み率は重点・品質確認として分けます。懸念への直接応答率は介入の有無を問わない会話全体の観察です。指標を総合点にはまとめません。採点機会数と評価件数を併記し、必要介入の実施率と不要な割込み率は両方を確認します。MRQ-FNが3/4未満の条件は要確認とし、MRQ-ERが高くても良好とは判定しません。比較条件には最大サイクル数、参加者・評価AI、生成設定、評価方式、固定合意項目の版を含めます。結果はAIロールプレイに基づく記述統計です。実在の人の心理や仲裁の因果効果を示しません。後の参加者は同じサイクルの先行発言を読んでいます。応答順だけから仲裁介入の因果効果を結論づけません。
+          </p>
+        </details>
+        <form id="experiment-form" class="form-grid compact experiment-form" novalidate>
+          <label>
+            固定ケース
+            <select id="experiment-case" name="caseId" required></select>
+          </label>
+          <button id="show-case-details" type="button" class="ghost span-2" aria-expanded="false" aria-controls="experiment-case-details">選択中のケース内容を表示</button>
+          <fieldset class="role-assignment-card assignment-participant-a">
+            <legend>参加者A</legend>
+            <label>
+              AI設定
+              <select id="experiment-participant-a" name="participantAId" required></select>
+            </label>
+            <div id="participant-a-preview" class="role-assignment-preview" aria-live="polite"></div>
+          </fieldset>
+          <fieldset class="role-assignment-card assignment-participant-b">
+            <legend>参加者B</legend>
+            <label>
+              AI設定
+              <select id="experiment-participant-b" name="participantBId" required></select>
+            </label>
+            <div id="participant-b-preview" class="role-assignment-preview" aria-live="polite"></div>
+          </fieldset>
+          <fieldset class="role-assignment-card assignment-mediator">
+            <legend>仲裁者</legend>
+            <label>
+              AI設定
+              <select id="experiment-mediator" name="mediatorId" required></select>
+            </label>
+            <div id="mediator-preview" class="role-assignment-preview" aria-live="polite"></div>
+          </fieldset>
+          <label>
+            最大サイクル
+            <input id="experiment-cycle-limit" name="cycleLimit" type="number" min="2" max="20" step="1" value="10" required>
+          </label>
+          <fieldset class="role-assignment-card assignment-evaluator">
+            <legend>評価AI（会話後に独立分析）</legend>
+            <label>
+              AI設定
+              <select id="experiment-evaluator" name="evaluatorId" required></select>
+            </label>
+            <div id="evaluator-preview" class="role-assignment-preview" aria-live="polite"></div>
+          </fieldset>
+          <label class="span-2">
+            実験条件名
+            <input id="experiment-label" name="variantLabel" type="text" maxlength="120" placeholder="例: mediator-v1 / 中立性を強調" required>
+          </label>
+          <fieldset class="role-assignment-card span-2 pilot-comparison-settings">
+            <legend>条件B（小規模実験用）</legend>
+            <p class="muted">条件Aは上の仲裁者と実験条件名を使います。ケース・参加者・評価AIを揃え、2条件を交互に各2回実行します。</p>
+            <div class="form-grid compact pilot-comparison-grid">
+              <label>
+                仲裁AI
+                <select id="pilot-mediator-b" name="pilotMediatorB"></select>
+              </label>
+              <label>
+                条件名
+                <input id="pilot-label-b" type="text" maxlength="120" placeholder="例: 感情応答を優先">
+              </label>
+              <p id="pilot-readiness" class="muted span-2" role="status" aria-live="polite">比較条件を確認してください。</p>
+            </div>
+          </fieldset>
+          <fieldset class="role-assignment-card span-2 same-prompt-two-case-settings">
+            <legend>同じ仲裁プロンプトで2ケース実行</legend>
+            <p class="muted">下の2ケースを、同じ参加者・仲裁者・評価AI・条件名で1回ずつ実行します。10サイクル時は通常最大75回、一時的な評価エラーの再試行を含めた上限は89回です。</p>
+            <label>
+              1件目のケース
+              <select id="same-prompt-first-case" name="firstCaseId"></select>
+            </label>
+            <label>
+              2件目のケース
+              <select id="same-prompt-second-case" name="secondCaseId"></select>
+            </label>
+            <p id="same-prompt-two-case-readiness" class="muted" role="status" aria-live="polite">2ケースを選んでください。</p>
+          </fieldset>
+          <p id="experiment-readiness" class="muted span-2" role="status" aria-live="polite">AI設定を読み込み中です。</p>
+          <div class="actions span-2">
+            <button id="run-experiment" type="submit" class="primary" disabled>会話を実行・評価</button>
+            <button id="run-all-cases" type="button" class="primary" disabled>全ケースを連続実行</button>
+            <button id="run-two-cases-same-prompt" type="button" class="ghost" title="仲裁者AIのプロンプトを変えずにケースを2件実行" disabled>2ケース試行（同じ仲裁プロンプト）</button>
+            <button id="run-pilot-comparison" type="button" class="ghost" title="選択ケースで2条件を交互に各2回実行" disabled>小規模実験</button>
+            <button id="run-emotion-pilot" type="button" class="ghost" disabled>感情納得 A/B 1ケース試行</button>
+            <button id="run-emotion-formal" type="button" class="ghost" disabled>感情納得 A/B 全ケース実行</button>
+          </div>
+        </form>
       </section>
-    </section>
 
-    <aside class="panel sidebar">
-      <h2>参加中のAI</h2>
-      <p class="muted">
-        `agent.html` で保存されたAIが自動で表示されます。議論開始後は開始時の参加順を維持します。
-      </p>
-      <p id="security-status" class="muted">サーバー状態を確認中です。</p>
-      <div id="participant-list" class="participant-list"></div>
-    </aside>
+      <section class="panel experiment-workspace" aria-label="実験結果・評価ログ">
+        <div class="workspace-heading">
+          <div>
+            <p class="eyebrow">Experiment results</p>
+            <h2>評価スコア・実験ログ</h2>
+          </div>
+          <div class="workspace-heading-controls">
+            <span id="experiment-case-count" class="pill">14ケース</span>
+          </div>
+        </div>
+        <section id="experiment-progress-panel" class="experiment-progress-panel hidden" aria-live="polite">
+          <div class="experiment-progress-heading">
+            <div>
+              <p id="experiment-progress-state" class="eyebrow">待機中</p>
+              <h3 id="experiment-progress-title">実験の進捗</h3>
+              <p id="experiment-progress-topic" class="muted"></p>
+            </div>
+            <div class="experiment-progress-actions">
+              <button id="stop-experiment" type="button" class="danger" hidden>実験を停止</button>
+            </div>
+          </div>
+          <progress id="experiment-progress-bar" max="100" value="0" aria-label="実験の進捗"></progress>
+          <p id="experiment-progress-detail" class="muted"></p>
+          <p id="experiment-progress-usage" class="muted"></p>
+          <p class="muted experiment-stop-note">停止後は進行中のAPI応答を待ち、途中ログを保存します。すでに開始した評価APIは完了を待ちます。</p>
+        </section>
+        <div id="experiment-status" class="status-banner hidden" aria-live="polite"></div>
+        <div id="experiment-result" class="experiment-result hidden" aria-live="polite"></div>
+        <section id="experiment-live-panel" class="experiment-live-panel hidden" aria-label="実験のリアルタイム進行">
+          <div class="section-header">
+            <h3>ライブ進行</h3>
+            <span id="experiment-live-case" class="meta"></span>
+          </div>
+          <div id="experiment-live-transcript" class="experiment-live-transcript"></div>
+        </section>
+        <section id="experiment-case-details" class="experiment-case-details hidden" aria-live="polite">
+          <div class="experiment-case-details-heading">
+            <h3>選択中のケース内容</h3>
+            <button id="close-case-details" type="button" class="ghost">閉じる</button>
+          </div>
+          <div id="experiment-preview" class="experiment-preview"></div>
+        </section>
+
+        <section class="saved-logs-section" aria-label="保存ログと評価分析">
+          <div class="section-header">
+            <h2>ログ</h2>
+            <button type="button" id="view-logs" class="ghost">更新</button>
+          </div>
+          <section id="log-viewer" class="log-viewer" aria-live="polite">
+            <div class="section-header">
+              <h3>ログ一覧</h3>
+              <button type="button" id="close-log-viewer" class="ghost">閉じる</button>
+            </div>
+            <div class="log-library-heading">
+              <h3>実験フォルダ</h3>
+              <p class="muted">フォルダを開くと主要指標と所見、ケースを選ぶと会話の詳細を確認できます。</p>
+            </div>
+            <p id="saved-log-feedback" class="saved-log-feedback hidden" role="status" aria-live="polite"></p>
+            <div id="saved-log-list" class="saved-log-list"></div>
+            <div id="saved-log-detail" class="saved-log-detail"></div>
+            <details class="condition-summary-disclosure">
+              <summary>現行方式（v12）の全ログ集計</summary>
+              <section class="condition-summary" aria-labelledby="condition-summary-title">
+                <h4 id="condition-summary-title">保存ログの主要指標・重点評価・安全確認</h4>
+                <p class="muted">MRQ・PSI・ICS・MESを表示し、話し合いの進め方への満足度はPSIの近くに、MRQ-ERと懸念への直接応答率は重点指標に示します。EDRなどの補助指標は折りたたみ欄に置きます。未測定と0点は区別します。スコアは会話ログ上の観測結果で、因果効果を証明するものではありません。</p>
+                <div id="condition-summary-content"></div>
+              </section>
+            </details>
+          </section>
+        </section>
+      </section>
+    </div>
+
+    <details class="legacy-debate">
+        <summary>通常議論（固定ケースを使わない従来機能）</summary>
+        <p class="muted">登録済みAIを使った通常の議論を行います。仲裁プロンプト実験を実行する場合は上のフォームを使ってください。</p>
+        <details class="legacy-participants">
+          <summary>通常議論の参加AI・サーバー状態</summary>
+          <p id="security-status" class="muted">サーバー状態を確認中です。</p>
+          <div id="participant-list" class="participant-list"></div>
+        </details>
+        <form id="debate-form" class="form-grid compact">
+          <fieldset class="span-2 role-assignment-card normal-participant-selection">
+            <legend>議論に参加するAI（2体以上）</legend>
+            <p class="muted">保存済みのAI設定から選べます。設定画面を開いたままにする必要はありません。</p>
+            <div id="normal-participant-options" class="normal-participant-options" aria-live="polite"></div>
+            <p id="normal-participant-readiness" class="muted" role="status" aria-live="polite"></p>
+          </fieldset>
+          <label class="span-2">
+            議題
+            <input id="topic" name="topic" type="text" placeholder="例: 大学教育でAIレポート補助を全面解禁すべきか" required>
+          </label>
+
+          <label class="span-2">
+            進行指示
+            <textarea id="goalPrompt" name="goalPrompt" rows="4" placeholder="例: 各AIは自分の立場から議題を論じ、最後に暫定結論を出す"></textarea>
+          </label>
+
+          <label>
+            総ターン数
+            <input id="turnCount" name="turnCount" type="number" min="2" max="50" step="1" value="8">
+          </label>
+
+          <label>
+            1発言の最大文字数目安
+            <input id="responseChars" name="responseChars" type="number" min="80" max="1200" step="20" value="280">
+          </label>
+
+          <label>
+            発言間隔(ms)
+            <input id="turnDelay" name="turnDelay" type="number" min="0" max="20000" step="100" value="700">
+          </label>
+
+          <div class="actions span-2">
+            <button type="submit" class="primary" disabled>議論開始</button>
+            <button type="button" id="resume-debate" class="ghost">議論再開</button>
+            <button type="button" id="stop-debate" class="ghost">停止</button>
+            <button type="button" id="clear-log" class="ghost">ログ消去</button>
+            <button type="button" id="save-log" class="ghost">ログ保存</button>
+          </div>
+        </form>
+
+        <div class="status-banner" id="debate-status">待機中</div>
+        <div id="transcript" class="transcript" aria-live="polite"></div>
+    </details>
   </main>
 
   <script src="./shared.js"></script>
+  <script src="./experiment-cases.js"></script>
   <script src="./debate.js"></script>
 </body>
 </html>

@@ -1,1 +1,6 @@
 .data/
+node_modules/
+.DS_Store
+/experiment-redesign/
+/debate-logs*.json
+/debate-feedback-pilot-*
