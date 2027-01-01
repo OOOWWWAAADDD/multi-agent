@@ -1,6 +1,6 @@
 # AI仲裁実験システム
 
-固定ケースを二つの仲裁条件で比較するNode.jsアプリです。実験コードと手順を使って再実行できます。実行済みの3セットのログと集計は `exports/run-1`〜`run-3` にあります。
+固定10ケースを二つの仲裁条件で比較するNode.jsアプリです。同じケースと条件の組合せで3回実施したログと集計を `exports/run-1`〜`run-3` に整理しています。
 
 ## 実験設計
 
@@ -17,9 +17,9 @@
 
 | フォルダー | 結果セット |
 |---|---|
-| [`exports/run-1`](exports/run-1/results.md) | 正規実験20件 |
-| [`exports/run-2`](exports/run-2/results.md) | 追加実験20件 |
-| [`exports/run-3`](exports/run-3/results.md) | 最新実験20件 |
+| [`exports/run-1`](exports/run-1/results.md) | 第1回実験 |
+| [`exports/run-2`](exports/run-2/results.md) | 第2回実験 |
+| [`exports/run-3`](exports/run-3/results.md) | 第3回実験 |
 
 ## 起動と再実行
 
@@ -37,9 +37,9 @@ npm start
 - `experiment-cases.js`: 固定ケース、参加者プロフィール、合意項目
 - `docs/experiment-protocol.md`: 実験条件、実行単位、評価手順
 - `docs/evaluation-method.md`: アプリ内評価指標の尺度と計算方法
-- `exports/run-1`〜`run-3`: 各20会話のログ、集計、結果説明
+- `exports/run-1`〜`run-3`: 第1回〜第3回の各20会話ログ、集計、結果説明
 - `SHA256SUMS.txt`: 実験コード・資料・結果ファイルのチェックサム
 
-この構成の固定版はGitHubタグ [`experiment-environment-v2`](https://github.com/OOOWWWAAADDD/multi-agent/tree/experiment-environment-v2) です。
+この構成の固定版はGitHubタグ [`experiment-environment-v3`](https://github.com/OOOWWWAAADDD/multi-agent/tree/experiment-environment-v3) です。
 
 実行時の仲裁指示はコード内で条件に応じて構成されます。過去の参考プロンプトは実行時の追加指示と完全一致しないため、ファイルとしては同梱していません。条件文を引用するときは、対象runのログと対応する実行コードを照合してください。
