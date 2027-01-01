@@ -1,29 +1,22 @@
-# Reproducing the paired experiment
+# 実験環境の再構築
 
-## Study snapshot
+このリポジトリは、固定ケースを使ったAI仲裁実験を実行するための環境です。実行済みログがなくても実験を再実行できます。
 
-- Protocol: `emotion-satisfaction-paired-v2`
-- Design: 10 fixed cases, each run once with `baseline` and once with `emotion_priority` (10 pairs, 20 conversations).
-- Pairing: both conditions in a pair share the same two opening turns. The included export reports `openingMatched: true` for all 10 pairs.
-- Cases and participant profiles: [`experiment-cases.js`](experiment-cases.js).
-- Protocol and scoring rules: [`docs/redesigned-study-protocol.md`](docs/redesigned-study-protocol.md).
-- Three thesis result sets (canonical, additional, and latest), each with 10 pairs and 20 conversations: see [`exports/README.md`](exports/README.md) and the linked JSON, CSV, and handoff documents.
+## 手順
 
-## Run the application
+1. Node.jsを用意します。追加のnpmパッケージはありません。
+2. リポジトリのルートで `npm start` を実行し、`http://127.0.0.1:8081` を開きます。
+3. 参加者A・B、仲裁者、評価者のAPI接続を設定します。APIキーと新しい実行ログは `.data/` に保存され、Gitには含まれません。
+4. [実験手順](docs/redesigned-study-protocol.md)に従い、同じケース・ペア設定で2条件を実行します。
 
-1. Install a supported Node.js runtime. The app has no external npm dependencies.
-2. Run `npm start` from the repository root and open `http://127.0.0.1:8081`.
-3. Configure the participant, mediator, and evaluator API connections in the app. Keep the same role settings across both conditions.
-4. Follow the paired study procedure in the protocol document. The app stores local settings and newly generated logs in `.data/`, which is intentionally excluded from Git.
+## 再現に必要なファイル
 
-Each exported record contains the run's condition, pair and case identifiers, opening fingerprint where available, model and generation settings, transcript, post-run responses, and automated evaluation. Use the saved run data to verify what was actually executed; each descriptive CSV is a convenience summary. The three datasets are separate batches, not a single 60-conversation sample; the exports index documents retries and selection history.
+- ケース、人物設定、固定合意項目: `experiment-cases.js`
+- 実験条件・実行処理: `server.js`, `debate.js`
+- 主評価の定義と人手採点手順: `docs/redesigned-study-protocol.md`
+- アプリ内自動評価の尺度・計算方法: `docs/evaluation-method.md`
+- 参考プロンプト: `prompts/`
 
-## Limits on exact replay
+実行済み3セットのログと集計は[提出版タグ](exports/README.md)に保管しています。再実行結果は確率的生成やAPIモデルの更新により、既報の会話や数値と完全一致するとは限りません。
 
-The archived JSON is the record of the reported run. Re-running the app can produce different conversation text and scores because generation uses stochastic model calls and provider model implementations can change. The exported records preserve the settings and outputs needed to audit that run, but they do not freeze the remote model implementation. The manual primary outcome described in the protocol is separate from the automated `DIRECT_CONCERN_RESPONSE` metric in the saved records.
-
-Check the included file digests from the repository root with:
-
-```sh
-shasum -a 256 -c SHA256SUMS.txt
-```
+ソースと手順の整合確認には、ルートで `shasum -a 256 -c SHA256SUMS.txt` を実行します。

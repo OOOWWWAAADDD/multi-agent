@@ -1,13 +1,13 @@
-# 卒論で使用した3つの結果セット
+# 実行済み結果の保管先
 
-3セットはいずれも `emotion-satisfaction-paired-v2` による固定10ケースの比較です。各セットに通常仲裁（`baseline`）10会話、感情納得優先（`emotion_priority`）10会話、計20会話を収録しています。条件別集計と選定経緯は各 handoff 資料に記載しています。
+通常の `main` ブランチは、実験を実行できるソースコードと手順に絞っています。卒論で使用した結果ログと集計表は、固定版 [`thesis-submission-v1`](https://github.com/OOOWWWAAADDD/multi-agent/tree/thesis-submission-v1) に保管しています。
 
-| 結果セット | 内容 | ファイル |
-|---|---|---|
-| 正規実験20件 | 最初の正規バッチ。APIエラーで冒頭発言だけ保存された試行は分析データに含めず、採用した実行を資料に明記 | [`canonical-20-logs.json`](canonical-20-logs.json), [`canonical-20-summary.csv`](canonical-20-summary.csv), [説明](canonical-20-handoff-ja.md) |
-| 追加実験20件 | 正規実験とは別の追加バッチ。初回完了分、API接続エラー後の再実行、終了後回答形式エラー後の再実行を含む | [`additional-20-logs.json`](additional-20-logs.json), [`additional-20-summary.csv`](additional-20-summary.csv), [説明](additional-20-handoff-ja.md) |
-| 最新実験20件 | 後続の選定バッチ。採用・置換の対応はJSONの `replacementHistory` に記録 | [`latest-20-logs.json`](latest-20-logs.json), [`latest-20-summary.csv`](latest-20-summary.csv), [説明](latest-20-handoff-ja.md) |
+各セットは10ケース×2条件の20会話です。3セットは別バッチで、結果の再確認に使います。実験環境を構築するだけなら、ログJSONは必要ありません。
 
-3ファイルセットのログIDは互いに重複しません。ただし同じ10ケースとプロトコルを使った別バッチなので、各セットは独立した人間参加者実験を意味しません。卒論の主結果としてどのセットを使ったかを明記し、3セットを単純に合算して標本数60と扱わないでください。個別の再試行と実行順は各説明資料およびJSONの記録を確認してください。
+| 結果セット | ログ | 集計 | 採用経緯・指標 |
+|---|---|---|---|
+| 正規実験20件 | [JSON](https://github.com/OOOWWWAAADDD/multi-agent/blob/thesis-submission-v1/exports/canonical-20-logs.json) | [CSV](https://github.com/OOOWWWAAADDD/multi-agent/blob/thesis-submission-v1/exports/canonical-20-summary.csv) | [説明](https://github.com/OOOWWWAAADDD/multi-agent/blob/thesis-submission-v1/exports/canonical-20-handoff-ja.md) |
+| 追加実験20件 | [JSON](https://github.com/OOOWWWAAADDD/multi-agent/blob/thesis-submission-v1/exports/additional-20-logs.json) | [CSV](https://github.com/OOOWWWAAADDD/multi-agent/blob/thesis-submission-v1/exports/additional-20-summary.csv) | [説明](https://github.com/OOOWWWAAADDD/multi-agent/blob/thesis-submission-v1/exports/additional-20-handoff-ja.md) |
+| 最新実験20件 | [JSON](https://github.com/OOOWWWAAADDD/multi-agent/blob/thesis-submission-v1/exports/latest-20-logs.json) | [CSV](https://github.com/OOOWWWAAADDD/multi-agent/blob/thesis-submission-v1/exports/latest-20-summary.csv) | [説明](https://github.com/OOOWWWAAADDD/multi-agent/blob/thesis-submission-v1/exports/latest-20-handoff-ja.md) |
 
-全ログにはシミュレーション会話、実行設定、終了後回答、自動評価が含まれます。正確な実行時指示は各ログと対応するソースコードで照合してください。
+3セットは各20件で、セット間のログID重複はありません。1つの標本60件として合算せず、卒論本文で採用したセットと集計方法を明記してください。
